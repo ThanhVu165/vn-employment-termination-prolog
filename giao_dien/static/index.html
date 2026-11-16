@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tư vấn chấm dứt hợp đồng lao động</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="dau-trang">
+    <div class="khung hang-dau">
+      <h1>Tư vấn chấm dứt hợp đồng lao động</h1>
+      <p>Suy diễn bằng Prolog trên Bộ luật Lao động 2019</p>
+    </div>
+  </header>
+
+  <main class="khung bo-cuc">
+    <form id="bieu-mau" class="cot-nhap" novalidate>
+      <h2>Tình huống</h2>
+      <label class="o-nhap">
+        <span>Tên nhân viên</span>
+        <input type="text" id="ten" value="An" maxlength="40" autocomplete="off">
+      </label>
+      <div id="cac-nhom"><p class="mo">Đang tải biểu mẫu từ Prolog.</p></div>
+      <p id="loi" class="loi" role="alert" hidden></p>
+      <div class="hang-nut">
+        <button type="submit" class="nut-chinh">Tư vấn</button>
+        <button type="button" id="lam-lai" class="nut-phu">Nhập lại</button>
+      </div>
+    </form>
+
+    <section class="cot-ket-qua" aria-live="polite">
+      <div id="hoi" class="khung-hoi" hidden>
+        <p id="thu-tu" class="thu-tu"></p>
+        <h2 id="cau-hoi"></h2>
+        <div class="hang-nut">
+          <button type="button" id="tra-loi-co" class="nut-chinh">Có</button>
+          <button type="button" id="tra-loi-khong" class="nut-chinh">Không</button>
+        </div>
+        <p class="mo">Luật cần dữ kiện này mà tình huống chưa nêu. Hệ thống không tự coi là “không”.</p>
+      </div>
+
+      <div id="trong" class="trong">
+        <h2>Kết quả</h2>
+        <p>Nhập tình huống của một nhân viên ở bên trái rồi bấm “Tư vấn”. Hệ thống cho biết phương án nào hợp pháp, phải làm gì kèm theo, và vì sao các phương án khác bị loại.</p>
+      </div>
+
+      <div id="ket-qua" hidden>
+        <h2 id="ket-luan" class="ket-luan"></h2>
+
+        <div id="khoi-bang" class="khoi">
+          <table id="bang" class="bang">
+            <thead><tr id="dau-bang"></tr></thead>
+            <tbody id="than-bang"></tbody>
+          </table>
+          <p class="mo goi-y">Bấm vào một phương án để xem cây suy diễn. Bấm vào mã luật để xem điều khoản.</p>
+        </div>
+
+        <div id="chung" class="khoi" hidden>
+          <h3 id="tieu-de-chung"></h3>
+          <ul id="ds-chung"></ul>
+        </div>
+
+        <div id="luu-y" class="khoi luu-y" hidden>
+          <h3>Lưu ý</h3>
+          <ul id="ds-luu-y"></ul>
+        </div>
+
+        <div id="bi-loai" class="khoi" hidden>
+          <h3 id="tieu-de-bi-loai"></h3>
+          <div id="ds-bi-loai"></div>
+        </div>
+
+        <p id="khong-ap-dung" class="khong-ap-dung" hidden></p>
+
+        <details id="da-hoi" class="da-hoi" hidden>
+          <summary id="tieu-de-da-hoi"></summary>
+          <ul id="ds-da-hoi"></ul>
+        </details>
+
+        <p id="loi-nhac" class="loi-nhac"></p>
+      </div>
+    </section>
+  </main>
+
+  <aside id="khung-cay" class="khung-cay" aria-labelledby="ten-cay" hidden>
+    <div class="dau-cay">
+      <div>
+        <p class="mo">Cây suy diễn</p>
+        <h2 id="ten-cay"></h2>
+      </div>
+      <button type="button" id="dong-cay" class="nut-phu">Đóng</button>
+    </div>
+    <div class="chu-giai">
+      <span><i class="cham thoa"></i>điều kiện thỏa</span>
+      <span><i class="cham hong"></i>điều kiện thất bại</span>
+      <span><i class="cham xam"></i>đã kiểm tra, không áp dụng</span>
+    </div>
+    <div id="cay"></div>
+  </aside>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

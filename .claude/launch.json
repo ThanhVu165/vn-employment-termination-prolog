@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "giao-dien",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["giao_dien/app.py"],
+      "port": 5000
+    }
+  ]
+}
