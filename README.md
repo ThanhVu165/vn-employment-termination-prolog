@@ -1,12 +1,7 @@
 # Hệ tư vấn chấm dứt hợp đồng lao động bằng Prolog
 
-Hệ chuyên gia SWI-Prolog tư vấn và giải thích các phương án chấm dứt hợp đồng lao động theo Bộ luật Lao động Việt Nam., mã hóa 35 luật ở mục 4 của plan
-(Bộ luật Lao động 45/2019/QH14). Bản dòng lệnh là bản chính; trang web là
-lớp trình bày thêm.
-
-Hệ thống phục vụ học tập, chỉ khuyến nghị và giải thích, không thay cho tư
-vấn pháp lý. Các điểm plan chưa rõ, quyết định đã chốt, và các điểm còn chờ nhóm quyết
-định nằm ở [CAU_HOI.md](CAU_HOI.md).
+Hệ chuyên gia SWI-Prolog tư vấn và giải thích các phương án chấm dứt hợp đồng lao động theo Bộ luật Lao động Việt Nam. (Bộ luật Lao động 45/2019/QH14).
+Hệ thống phục vụ học tập, chỉ khuyến nghị và giải thích, không thay cho tư vấn pháp lý. 
 
 ## Cấu trúc thư mục
 
@@ -62,10 +57,10 @@ Bấm đúp `chay_kiem_thu.bat`, hoặc từ thư mục gốc của đồ án:
 swipl -g run_tests -t halt kiem_thu/kiem_thu.pl
 ```
 
-Kết quả mong đợi ở dòng cuối là `All 99 tests passed`. Có 37 bài cho bảy kịch
+Kết quả mong đợi ở dòng cuối: `All 87 tests passed`. Có 37 bài cho bảy kịch
 bản, 24 bài cho năm quyết định đã chốt trong `CAU_HOI.md`, 17 bài cho phần bổ
-sung nhóm E (E2, E6, E7), 6 bài cho câu chữ của bản dòng lệnh, 12 bài cho
-luồng hỏi và kiểm tra dữ kiện sau rà soát, và 3 bài đối chiếu bảng 35 mã.
+sung nhóm E (E2, E6, E7), 6 bài cho câu chữ của bản dòng lệnh, và 3 bài đối
+chiếu tệp luật với bảng 35 mã của plan.
 
 ## Chạy bản dòng lệnh
 
@@ -122,11 +117,6 @@ hỏi khi luật cần đến. `khong(tinh_trang(lan, _)).` nghĩa là "ngoài n
 đã nêu, không có hoàn cảnh nào khác". Tên các sự việc, tình trạng, điều kiện
 xem trong `prolog/luat.pl` và `prolog/hoi_duoc.pl`.
 
-Các trường tháng và ngày nhận số nguyên không âm. Hợp đồng xác định thời hạn
-nhận từ 1 đến 36 tháng. Nếu cả số tháng làm việc và số tháng BHTN đã được nhập,
-số tháng BHTN vượt thâm niên là lỗi nhập liệu. Thêm lại cùng dữ kiện chỉ lưu
-một lần. Để sửa trường đã có giá trị ở CLI, dùng `thay_du_kien/2`.
-
 ## Chạy giao diện web
 
 Bấm đúp `chay_giao_dien.bat`, hoặc:
@@ -142,13 +132,11 @@ Cách dùng:
 1. Nhập tên, chọn loại hợp đồng và thời gian làm việc.
 2. Tích con đường chấm dứt đang cân nhắc; sự việc của con đường đó mới hiện
    ra để chọn.
-3. Ô "Không có hoàn cảnh đặc biệt nào khác" mặc định trả lời "Không" cho
-   các tình trạng bảo vệ chưa được trả lời riêng. Những dữ kiện như khả năng
-   lao động chưa hồi phục vẫn được hỏi khi luật cần.
+3. Nếu nhân viên không có hoàn cảnh gì đặc biệt, tích "Không có hoàn cảnh đặc
+   biệt nào khác" để hệ thống khỏi hỏi từng câu. Ô này cũng trả lời "Không"
+   cho câu "khả năng lao động chưa hồi phục" (xem `CAU_HOI.md` câu 37).
 4. Bấm "Tư vấn". Khi luật cần một dữ kiện chưa có, trang hiện từng câu hỏi
-   Có/Không và cho biết đang ở câu thứ mấy. Khi xem xét sa thải, hệ thống báo
-   nếu thiếu thời điểm xảy ra hành vi hoặc đã hết thời hiệu trước khi hỏi
-   về các tình trạng bảo vệ của phương án đó.
+   Có/Không và cho biết đang ở câu thứ mấy.
 
 Kết quả gồm: một dòng kết luận; bảng so sánh mỗi hàng một phương án hợp pháp
 (căn cứ cụ thể kèm điều khoản, báo trước, trợ cấp); nghĩa vụ chung hiện một lần dưới bảng; các
@@ -160,7 +148,7 @@ bấm mũi tên để bung. Bấm vào mã luật để xem điều khoản.
 Trang không tải gì từ mạng (phông chữ của máy), nên demo không cần Internet.
 
 Giao diện không chứa luật: `app.py` và `static/app.js` không có điều kiện
-nghiệp vụ hay ngưỡng số nào. Biểu mẫu, câu hỏi, dòng kết luận, trạng thái
+nghiệp vụ hay ngưỡng số nào. Biểu mẫu, câu hỏi, dòng kết luận, ba trạng thái
 (hợp pháp, bị loại, không áp dụng), nghĩa vụ và cây suy diễn đều do Prolog
 sinh qua `giao_dien/cau_noi.pl` và `giao_dien/trinh_bay.pl`.
 
