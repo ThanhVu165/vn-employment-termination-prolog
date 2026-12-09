@@ -129,7 +129,8 @@ rồi mở http://127.0.0.1:5000. Cổng đổi được bằng biến môi trư
 
 Cách dùng:
 
-1. Nhập tên, chọn loại hợp đồng và thời gian làm việc.
+1. Chọn loại hợp đồng và nhập thời gian làm việc. Trang web dùng tên mặc định
+   “nhân viên” từ Flask.
 2. Tích con đường chấm dứt đang cân nhắc; sự việc của con đường đó mới hiện
    ra để chọn.
 3. Nếu nhân viên không có hoàn cảnh gì đặc biệt, tích "Không có hoàn cảnh đặc

@@ -205,7 +205,7 @@ function docBieuMau() {
   for (const mau of phuDinhMacDinh) {
     if (!daTraLoi.has(mau)) khong.push({ mau });
   }
-  return { ten: $("ten").value, co, khong };
+  return { co, khong };
 }
 
 /* ---------------- Gọi Prolog ---------------- */
@@ -217,7 +217,6 @@ function baoLoi(chu) {
 
 async function guiTuVan() {
   const goi = {
-    ten: tinhHuong.ten,
     co: tinhHuong.co.concat(traLoiCo),
     khong: tinhHuong.khong.concat(traLoiKhong),
   };

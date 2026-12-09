@@ -61,9 +61,7 @@ ul { margin: 0; padding-left: 22px; }
   border-radius: 6px;
   padding: 18px;
 }
-.o-nhap { display: block; margin-bottom: 14px; }
-.o-nhap > span { display: block; font-weight: 600; margin-bottom: 4px; }
-input[type="text"], input[type="number"] {
+input[type="number"] {
   font: inherit;
   color: inherit;
   width: 100%;
@@ -71,8 +69,9 @@ input[type="text"], input[type="number"] {
   border: 1px solid var(--vien);
   border-radius: 4px;
   background: #fff;
+  width: 6.5em;
+  flex: none;
 }
-input[type="number"] { width: 6.5em; flex: none; }
 input[type="checkbox"], input[type="radio"] { width: 17px; height: 17px; flex: none; margin: 4px 0 0; }
 input:focus-visible, button:focus-visible, summary:focus-visible {
   outline: 2px solid var(--luat);
