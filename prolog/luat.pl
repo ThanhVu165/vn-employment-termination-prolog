@@ -114,8 +114,8 @@ phuong_an(NV, don_phuong(CanCu)) :-
 phuong_an(NV, sa_thai(HanhVi)) :-
     luat(e8),
     hanh_vi_sa_thai(NV, HanhVi),
-    \+ dang_duoc_bao_ve(NV),
-    con_thoi_hieu(NV, HanhVi).
+    con_thoi_hieu(NV, HanhVi),
+    \+ dang_duoc_bao_ve(NV).
 
 % F3 (Điều 42, 44): cho thôi việc vì cơ cấu hoặc kinh tế chỉ hợp pháp khi
 % đã lập phương án sử dụng lao động và trao đổi với tổ chức đại diện
@@ -155,13 +155,25 @@ loai_hop_dong(NV, a3) :-
 % Bảng của A2 (Điều 20): hợp đồng xác định thời hạn tối đa 36 tháng.
 thoi_han_toi_da_hop_dong(36).
 
-% Kiểm tra nhập liệu theo Điều 20 (đã chốt, CAU_HOI.md câu 1): hợp đồng xác
-% định thời hạn trên 36 tháng là dữ kiện nhập sai, bị từ chối khi nạp.
-% loi_nhap_lieu(+DuKien, -Loi)
+% loi_nhap_lieu(+DuKien, -Loi): kiểm tra giá trị của một dữ kiện đầy đủ.
+loi_nhap_lieu(F, so_lieu_khong_hop_le(Nhan, So)) :-
+    so_lieu_nhap(F, Nhan, So),
+    \+ (integer(So), So >= 0).
+loi_nhap_lieu(hop_dong(_, xac_dinh(0)), thoi_han_bang_khong).
 loi_nhap_lieu(hop_dong(_, xac_dinh(Thang)),
               thoi_han_vuot_toi_da(Thang, ToiDa)) :-
+    integer(Thang),
     thoi_han_toi_da_hop_dong(ToiDa),
     Thang > ToiDa.
+
+so_lieu_nhap(hop_dong(_, xac_dinh(So)), 'Thời hạn hợp đồng (tháng)', So).
+so_lieu_nhap(tham_nien(_, So), 'Số tháng đã làm việc', So).
+so_lieu_nhap(thoi_gian_bhtn(_, So), 'Số tháng đã tham gia bảo hiểm thất nghiệp', So).
+so_lieu_nhap(ngay_xay_ra(_, _, So), 'Số tháng kể từ khi xảy ra hành vi', So).
+so_lieu_nhap(su_viec(_, dieu_tri_lien_tuc(So)), 'Số tháng điều trị liên tục', So).
+so_lieu_nhap(su_viec(_, vang_mat_sau_tam_hoan(So)), 'Số ngày vắng mặt sau tạm hoãn', So).
+so_lieu_nhap(su_viec(_, bo_viec_lien_tuc(So)), 'Số ngày làm việc bỏ liên tục', So).
+so_lieu_nhap(su_viec(_, bo_viec_cong_don(So, _)), 'Số ngày bỏ việc cộng dồn', So).
 
 
 /* ==================================================================
@@ -430,6 +442,11 @@ tinh_trang_khong_xu_ly_ky_luat(bi_tam_giam).
 tinh_trang_khong_xu_ly_ky_luat(cho_ket_qua_dieu_tra).
 tinh_trang_khong_xu_ly_ky_luat(TinhTrang) :-
     tinh_trang_thai_san(TinhTrang).
+
+% Các tình trạng được ô xác nhận trên web phủ định theo mặc định.
+tinh_trang_bao_ve(dang_dieu_tri). % C1
+tinh_trang_bao_ve(TinhTrang) :-
+    tinh_trang_khong_xu_ly_ky_luat(TinhTrang). % gồm C2, C3 và E6
 
 % E7 (Điều 123): còn thời hiệu khi số tháng kể từ ngày vi phạm chưa vượt
 % thời hiệu.

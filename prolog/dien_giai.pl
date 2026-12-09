@@ -341,6 +341,22 @@ ten(uy_ban_nhan_dan_cap_tinh, 'Ủy ban nhân dân cấp tỉnh').
 % ten_loi_nhap_lieu(+Loi, -Cau)
 ten_loi_nhap_lieu(thoi_han_vuot_toi_da(Thang, ToiDa), C) :-
     dien('Lỗi nhập liệu: hợp đồng xác định thời hạn ~w tháng vượt thời hạn tối đa ~w tháng (Điều 20). Hãy kiểm tra lại thời hạn hợp đồng.', [Thang, ToiDa], C).
+ten_loi_nhap_lieu(thoi_han_bang_khong,
+                 'Lỗi nhập liệu: hợp đồng xác định thời hạn phải dài ít nhất 1 tháng.').
+ten_loi_nhap_lieu(so_lieu_khong_hop_le(Nhan, GiaTri), C) :-
+    format(atom(C), 'Lỗi nhập liệu: ~w phải là số nguyên không âm (đã nhập ~q).',
+           [Nhan, GiaTri]).
+ten_loi_nhap_lieu(bhtn_vuot_tham_nien(BaoHiem, LamViec), C) :-
+    dien('Lỗi nhập liệu: số tháng tham gia bảo hiểm thất nghiệp (~w) vượt số tháng đã làm việc (~w).',
+         [BaoHiem, LamViec], C).
+ten_loi_nhap_lieu(mau_thuan_co_khong(F), C) :-
+    mo_ta_chac('-', F, MoTa),
+    dien('Lỗi nhập liệu: cùng một dữ kiện được xác nhận cả Có và Không. ~w', [MoTa], C).
+ten_loi_nhap_lieu(gia_tri_mau_thuan(Cu, Moi), C) :-
+    mo_ta_chac('-', Cu, MoTaCu),
+    mo_ta_chac('-', Moi, MoTaMoi),
+    dien('Lỗi nhập liệu: hai giá trị khác nhau cho cùng một trường. Đã có: ~w. Giá trị mới: ~w.',
+         [MoTaCu, MoTaMoi], C).
 
 :- multifile prolog:message//1.
 prolog:message(error(loi_nhap_lieu(Loi), _)) -->

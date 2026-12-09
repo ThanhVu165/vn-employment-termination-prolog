@@ -66,8 +66,9 @@ chi_tiet_bi_loai(NV, PA, bi_loai(PA, LyDo, Cay)) :-
 /* ------------------------------------------------------------------
    Phân loại phương án không hợp pháp thành ba loại, dùng chung cho dòng
    lệnh và trang web:
-     bi_loai(Ten, TinhTrang, LyDo, CacCay)  có căn cứ nhưng bị luật chặn, hoặc
-                                            đã nêu sự việc nhưng chưa đủ điều kiện
+     bi_loai(Ten, TinhTrang, LyDo, CacCay)  đã nêu sự việc. Nhãn phân biệt
+                                          dữ kiện thiếu, hết thời hiệu,
+                                          luật chặn và căn cứ chưa đủ.
      khong_ap_dung(Ten)                     chưa nêu sự việc nào của con đường
    CacCay là danh sách hien(...) (xem giai_thich.pl).
    ------------------------------------------------------------------ */
@@ -78,7 +79,7 @@ phan_loai_bi_loai(bi_loai(PA, LyDo, Cay), bi_loai(Ten, TinhTrang, LyDo, Hien)) :
     PA =.. [_, DoiSo],
     nonvar(DoiSo), !,
     ten_phuong_an(PA, Ten),
-    TinhTrang = 'Có căn cứ nhưng bị luật chặn',
+    nhan_bi_loai(Cay, TinhTrang),
     cay_hien_thi(Cay, Hien).
 % Con đường không có căn cứ nào: xem người dùng có nêu sự việc nào được một
 % luật của con đường này dùng tới không.
@@ -98,6 +99,14 @@ phan_loai_bi_loai(bi_loai(PA, _, Cay), Loai) :-
         append(HienLong, Hien),
         Loai = bi_loai(Ten, 'Sự việc đã nêu chưa đủ điều kiện làm căn cứ', LyDo, Hien)
     ).
+
+nhan_bi_loai(nut(_, phuong_an(NV, sa_thai(HanhVi)), _, _), Nhan) :-
+    \+ con_thoi_hieu(NV, HanhVi), !,
+    (   ngay_xay_ra(NV, HanhVi, _)
+    ->  Nhan = 'Đã hết thời hiệu xử lý kỷ luật'
+    ;   Nhan = 'Thiếu dữ kiện về thời điểm xảy ra hành vi'
+    ).
+nhan_bi_loai(_, 'Có căn cứ nhưng bị luật chặn').
 
 % menh_de_can_cu(+CayPhuongAnThatBai, -CacMenhDe): các mệnh đề của mục tiêu
 % "có căn cứ" (điều kiện đầu tiên của phương án) đã thất bại.

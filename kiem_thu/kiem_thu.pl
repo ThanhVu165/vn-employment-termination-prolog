@@ -365,7 +365,9 @@ test(cau_16_le_7_thang_tinh_mot_nam)      :- nam_tinh(67, 36, Nam), Nam =:= 3.
 test(cau_16_le_11_thang_tinh_mot_nam)     :- nam_tinh(71, 36, Nam), Nam =:= 3.
 test(cau_16_duoi_mot_nam_van_lam_tron)    :- nam_tinh(18, 14, Nam), Nam =:= 0.5.
 test(cau_16_dong_bao_hiem_du_thi_bang_0)  :- nam_tinh(18, 18, Nam), Nam =:= 0.
-test(cau_16_bao_hiem_nhieu_hon_thi_bang_0):- nam_tinh(18, 20, Nam), Nam =:= 0.
+test(cau_16_bao_hiem_nhieu_hon_thi_bao_loi,
+     [throws(error(loi_nhap_lieu(bhtn_vuot_tham_nien(20, 18)), _))]) :-
+    nam_tinh(18, 20, _).
 
 test(cau_16_muc_tro_cap_thoi_viec_dung_so_nam_da_lam_tron) :-
     % 61 - 36 = 25 tháng = 2 năm lẻ 1 tháng -> 2,5 năm -> 1,25 tháng lương
@@ -683,6 +685,115 @@ test(ly_do_khong_lap_cau) :-
     khong_chua(Chuoi, "lương hưu: Nhân viên").
 
 :- end_tests(cau_chu_dong_lenh).
+
+/* ================================================================== */
+:- begin_tests(kiem_chung_hoi_va_nhap).
+
+dat_du_kien(DanhSach) :-
+    xoa_tat_ca_du_kien,
+    dat_che_do_hoi(thu_thap),
+    maplist(them_du_kien, DanhSach).
+
+test(thieu_thoi_diem_sa_thai_neu_ro_va_khong_hoi_bao_ve) :-
+    dat_du_kien([hop_dong(nv, khong_xac_dinh), su_viec(nv, danh_bac)]),
+    cac_phuong_an(nv, []),
+    in_ra_chuoi(tu_van(nv), Chuoi),
+    chua(Chuoi, "Thiếu dữ kiện về thời điểm xảy ra hành vi"),
+    chua(Chuoi, "E7"),
+    \+ da_hoi(_, _).
+
+test(het_thoi_hieu_sa_thai_khong_hoi_bao_ve) :-
+    dat_du_kien([hop_dong(nv, khong_xac_dinh), su_viec(nv, danh_bac),
+                 ngay_xay_ra(nv, danh_bac, 8)]),
+    cac_phuong_an(nv, []),
+    in_ra_chuoi(tu_van(nv), Chuoi),
+    chua(Chuoi, "Đã hết thời hiệu xử lý kỷ luật"),
+    chua(Chuoi, "E7"),
+    \+ da_hoi(_, _).
+
+test(dung_han_van_hoi_tinh_trang_bao_ve,
+     [throws(can_hoi(tinh_trang(nv, nghi_om), _))]) :-
+    dat_du_kien([hop_dong(nv, khong_xac_dinh), su_viec(nv, danh_bac),
+                 ngay_xay_ra(nv, danh_bac, 6)]),
+    cac_phuong_an(nv, _).
+
+test(het_thoi_hieu_12_thang_khong_hoi_bao_ve) :-
+    dat_du_kien([hop_dong(nv, khong_xac_dinh), su_viec(nv, trom_cap),
+                 ngay_xay_ra(nv, trom_cap, 13)]),
+    cac_phuong_an(nv, []).
+
+test(chi_mac_dinh_phu_dinh_cac_tinh_trang_bao_ve) :-
+    findall(T, tinh_trang_bao_ve(T), CacTinhTrang),
+    msort(CacTinhTrang, DaXep),
+    msort([dang_dieu_tri, nghi_om, dang_nghi_duoc_dong_y, bi_tam_giu, bi_tam_giam,
+           cho_ket_qua_dieu_tra, mang_thai, nghi_thai_san, nuoi_con_duoi_12_thang], MongDoi),
+    DaXep == MongDoi.
+
+test(van_hoi_chua_hoi_phuc_sau_khi_phu_dinh_cac_bao_ve_khac,
+     [throws(can_hoi(tinh_trang(nv, chua_hoi_phuc_kha_nang_lao_dong), _))]) :-
+    findall(khong(tinh_trang(nv, T)),
+            (tinh_trang_bao_ve(T), T \== dang_dieu_tri), PhuDinh),
+    dat_du_kien([hop_dong(nv, xac_dinh(24)), su_viec(nv, dieu_tri_lien_tuc(7)),
+                 tinh_trang(nv, dang_dieu_tri) | PhuDinh]),
+    cac_phuong_an(nv, _).
+
+tu_choi(F, Loi) :-
+    catch((them_du_kien(F), fail), error(loi_nhap_lieu(Loi), _), true).
+
+test(tu_choi_gia_tri_so_khong_hop_le) :-
+    dat_du_kien([]),
+    tu_choi(hop_dong(nv, xac_dinh(0)), thoi_han_bang_khong),
+    forall(member(F, [hop_dong(nv, xac_dinh(-12)), hop_dong(nv, xac_dinh(abc)),
+                      tham_nien(nv, -5), tham_nien(nv, abc), tham_nien(nv, 12.5),
+                      thoi_gian_bhtn(nv, -1), ngay_xay_ra(nv, danh_bac, 2.5),
+                      su_viec(nv, dieu_tri_lien_tuc(1.5)),
+                      su_viec(nv, vang_mat_sau_tam_hoan(-1)),
+                      su_viec(nv, bo_viec_lien_tuc(-3)),
+                      su_viec(nv, bo_viec_cong_don(5.5, trong_30_ngay))]),
+           tu_choi(F, so_lieu_khong_hop_le(_, _))),
+    \+ du_kien(_).
+
+test(bao_hiem_nhap_truoc_van_bao_loi_khi_them_tham_nien_qua_thap) :-
+    dat_du_kien([thoi_gian_bhtn(nv, 20)]),
+    tu_choi(tham_nien(nv, 18), bhtn_vuot_tham_nien(20, 18)),
+    \+ du_kien(tham_nien(nv, _)),
+    them_du_kien(tham_nien(nv, 20)),
+    findall(Nam, nam_tinh_tro_cap(nv, Nam), [0]).
+
+test(gop_du_kien_trung_ke_ca_phu_dinh_co_bien) :-
+    dat_du_kien([tham_nien(nv, 12), tham_nien(nv, 12),
+                 khong(tinh_trang(nv, _)), khong(tinh_trang(nv, _))]),
+    findall(T, tham_nien(nv, T), [12]),
+    findall(1, phu_dinh(tinh_trang(nv, _)), [1]),
+    them_du_kien(tinh_trang(nv, mang_thai)),
+    tinh_trang(nv, mang_thai).
+
+test(tu_choi_gia_tri_khac_cho_cung_truong) :-
+    dat_du_kien([hop_dong(nv, khong_xac_dinh), tham_nien(nv, 60),
+                 ngay_xay_ra(nv, danh_bac, 2)]),
+    tu_choi(hop_dong(nv, xac_dinh(24)), gia_tri_mau_thuan(_, _)),
+    tu_choi(tham_nien(nv, 6), gia_tri_mau_thuan(_, _)),
+    tu_choi(ngay_xay_ra(nv, danh_bac, 5), gia_tri_mau_thuan(_, _)),
+    them_du_kien(ngay_xay_ra(nv, trom_cap, 5)),
+    them_du_kien(hop_dong(nv_khac, xac_dinh(24))),
+    findall(H, hop_dong(nv, H), [khong_xac_dinh]).
+
+test(tu_choi_mau_thuan_co_khong_theo_ca_hai_thu_tu) :-
+    F = tinh_trang(nv, mang_thai),
+    dat_du_kien([F]),
+    tu_choi(khong(F), mau_thuan_co_khong(F)),
+    \+ phu_dinh(F),
+    dat_du_kien([khong(F)]),
+    tu_choi(F, mau_thuan_co_khong(F)),
+    \+ du_kien(F).
+
+test(thay_du_kien_khong_hop_le_giu_gia_tri_cu) :-
+    dat_du_kien([tham_nien(nv, 20), thoi_gian_bhtn(nv, 18)]),
+    catch((thay_du_kien(tham_nien(nv, _), tham_nien(nv, 10)), fail),
+          error(loi_nhap_lieu(bhtn_vuot_tham_nien(18, 10)), _), true),
+    findall(T, tham_nien(nv, T), [20]).
+
+:- end_tests(kiem_chung_hoi_va_nhap).
 
 /* ================================================================== */
 :- begin_tests(doi_chieu_bang_luat).

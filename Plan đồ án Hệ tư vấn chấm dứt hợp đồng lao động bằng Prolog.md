@@ -158,8 +158,8 @@ phuong_an(NV, don_phuong(CanCu)) :-
 % Phương án 2: sa thải kỷ luật (Điều 122, 123, 125)
 phuong_an(NV, sa_thai(HanhVi)) :-
     hanh_vi_sa_thai(NV, HanhVi),
-    \+ dang_duoc_bao_ve(NV),
-    con_thoi_hieu(NV, HanhVi).
+    con_thoi_hieu(NV, HanhVi),
+    \+ dang_duoc_bao_ve(NV).
 
 % B6: bỏ việc từ 5 ngày làm việc liên tục
 can_cu_don_phuong(NV, b6) :-

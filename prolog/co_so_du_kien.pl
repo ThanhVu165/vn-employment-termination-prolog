@@ -70,10 +70,10 @@ tra_cuu_cu_the(F) :-
     TraLoi == co.
 
 ghi_tra_loi(F, co) :-
-    assertz(du_kien(F)),
+    them_du_kien(F),
     assertz(da_hoi(F, co)).
 ghi_tra_loi(F, khong) :-
-    assertz(phu_dinh(F)),
+    them_du_kien(khong(F)),
     assertz(da_hoi(F, khong)).
 
 /* ------------------------------------------------------------------
@@ -128,34 +128,80 @@ dat_che_do_hoi(CheDo) :-
 
 % xoa_tat_ca_du_kien: đưa cơ sở sự kiện về rỗng.
 xoa_tat_ca_du_kien :-
-    retractall(du_kien(_)),
-    retractall(phu_dinh(_)),
-    retractall(da_hoi(_, _)),
-    retractall(tra_loi_san(_, _)).
+    with_mutex(kho_du_kien,
+        ( retractall(du_kien(_)),
+          retractall(phu_dinh(_)),
+          retractall(da_hoi(_, _)),
+          retractall(tra_loi_san(_, _)) )).
 
 % them_du_kien(+F): F là một dữ kiện, hoặc khong(F) để khẳng định không có.
-them_du_kien(khong(F)) :- !,
-    kiem_tra_du_kien(F),
-    assertz(phu_dinh(F)).
 them_du_kien(F) :-
+    with_mutex(kho_du_kien, luu_du_kien(F)).
+
+luu_du_kien(khong(F)) :- !,
+    kiem_tra_du_kien(F),
+    (   ground(F)
+    ->  kiem_tra_gia_tri(F),
+        ( du_kien(F) -> bao_loi_du_kien(mau_thuan_co_khong(F)) ; true )
+    ;   true
+    ),
+    (   phu_dinh(P), P =@= F
+    ->  true
+    ;   assertz(phu_dinh(F))
+    ).
+luu_du_kien(F) :-
     kiem_tra_du_kien(F),
     (   ground(F) -> true
     ;   throw(error(instantiation_error, context(them_du_kien/1, F)))
     ),
-    % Dữ kiện nhập sai theo tệp luật (loi_nhap_lieu/2) thì từ chối.
+    kiem_tra_gia_tri(F),
+    (   du_kien(F)
+    ->  true
+    ;   kiem_tra_nhat_quan(F),
+        assertz(du_kien(F))
+    ).
+
+kiem_tra_gia_tri(F) :-
     (   loi_nhap_lieu(F, Loi)
-    ->  throw(error(loi_nhap_lieu(Loi), _))
+    ->  bao_loi_du_kien(Loi)
     ;   true
-    ),
-    % du_kien được tra trước phu_dinh, nên không cần xóa phủ định cũ.
-    assertz(du_kien(F)).
+    ).
+
+kiem_tra_nhat_quan(F) :-
+    (   phu_dinh(P), P == F
+    ->  bao_loi_du_kien(mau_thuan_co_khong(F))
+    ;   mau_truong_don(F, Cu), du_kien(Cu), Cu \== F
+    ->  bao_loi_du_kien(gia_tri_mau_thuan(Cu, F))
+    ;   cap_thoi_gian(F, LamViec, BaoHiem), BaoHiem > LamViec
+    ->  bao_loi_du_kien(bhtn_vuot_tham_nien(BaoHiem, LamViec))
+    ;   true
+    ).
+
+% Những trường chỉ có một giá trị cho mỗi nhân viên, hành vi hoặc kỳ.
+mau_truong_don(hop_dong(NV, _), hop_dong(NV, _)).
+mau_truong_don(tham_nien(NV, _), tham_nien(NV, _)).
+mau_truong_don(thoi_gian_bhtn(NV, _), thoi_gian_bhtn(NV, _)).
+mau_truong_don(ngay_xay_ra(NV, HV, _), ngay_xay_ra(NV, HV, _)).
+mau_truong_don(su_viec(NV, dieu_tri_lien_tuc(_)), su_viec(NV, dieu_tri_lien_tuc(_))).
+mau_truong_don(su_viec(NV, vang_mat_sau_tam_hoan(_)), su_viec(NV, vang_mat_sau_tam_hoan(_))).
+mau_truong_don(su_viec(NV, bo_viec_lien_tuc(_)), su_viec(NV, bo_viec_lien_tuc(_))).
+mau_truong_don(su_viec(NV, bo_viec_cong_don(_, Ky)), su_viec(NV, bo_viec_cong_don(_, Ky))).
+
+cap_thoi_gian(tham_nien(NV, LamViec), LamViec, BaoHiem) :-
+    du_kien(thoi_gian_bhtn(NV, BaoHiem)).
+cap_thoi_gian(thoi_gian_bhtn(NV, BaoHiem), LamViec, BaoHiem) :-
+    du_kien(tham_nien(NV, LamViec)).
+
+bao_loi_du_kien(Loi) :-
+    throw(error(loi_nhap_lieu(Loi), _)).
 
 % xoa_du_kien(+F): xóa mọi điều đã biết (có, không, đã hỏi) khớp với F.
 xoa_du_kien(F) :-
     kiem_tra_du_kien(F),
-    retractall(du_kien(F)),
-    xoa_phu_dinh_khop(F),
-    retractall(da_hoi(F, _)).
+    with_mutex(kho_du_kien,
+        ( retractall(du_kien(F)),
+          xoa_phu_dinh_khop(F),
+          retractall(da_hoi(F, _)) )).
 
 xoa_phu_dinh_khop(F) :-
     forall(( clause(phu_dinh(P), true, Ref), \+ P \= F ),
@@ -163,8 +209,7 @@ xoa_phu_dinh_khop(F) :-
 
 % thay_du_kien(+Cu, +Moi): thử thay đổi giả định (kịch bản 3).
 thay_du_kien(Cu, Moi) :-
-    xoa_du_kien(Cu),
-    them_du_kien(Moi).
+    with_mutex(kho_du_kien, transaction((xoa_du_kien(Cu), them_du_kien(Moi)))).
 
 kiem_tra_du_kien(F) :-
     (   la_du_kien(F)
@@ -176,11 +221,13 @@ kiem_tra_du_kien(F) :-
 %   Tep là tên ngắn trong thư mục kich_ban (ví dụ kb1_an) hoặc một đường dẫn.
 nap_kich_ban(Tep) :-
     tim_tep_kich_ban(Tep, DuongDan),
-    xoa_tat_ca_du_kien,
-    setup_call_cleanup(
-        open(DuongDan, read, Luong, [encoding(utf8)]),
-        doc_du_kien(Luong),
-        close(Luong)).
+    with_mutex(kho_du_kien,
+        transaction(
+            ( xoa_tat_ca_du_kien,
+              setup_call_cleanup(
+                  open(DuongDan, read, Luong, [encoding(utf8)]),
+                  doc_du_kien(Luong),
+                  close(Luong)) ))).
 
 doc_du_kien(Luong) :-
     read_term(Luong, Hang, []),

@@ -58,6 +58,7 @@ def goi_prolog(muc_tieu, dau_vao=""):
 
 MAU_HOP_LE = re.compile(r"^[a-z][a-z0-9_]*\([a-z0-9_(), {}]*\)$")
 TEN_HOP_LE = re.compile(r"^[^\W\d_][\w ]{0,39}$")
+SO_HOP_LE = re.compile(r"-?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
 
 
 def viet_du_kien(mau, gia_tri, ten):
@@ -66,7 +67,11 @@ def viet_du_kien(mau, gia_tri, ten):
         raise ValueError("Mẫu dữ kiện không hợp lệ.")
     dong = mau
     for vi_tri, so in enumerate(gia_tri or []):
-        dong = dong.replace("{%d}" % vi_tri, str(int(so)))
+        # JSON có thể gửi một số nguyên dưới dạng 2.0. Không cắt phần lẻ.
+        chuoi_so = str(int(so) if isinstance(so, float) and so.is_integer() else so).strip()
+        if not SO_HOP_LE.fullmatch(chuoi_so):
+            raise ValueError("Giá trị ô số không hợp lệ.")
+        dong = dong.replace("{%d}" % vi_tri, chuoi_so)
     dong = dong.replace("{nv}", "'%s'" % ten)
     if "{" in dong or "}" in dong:
         raise ValueError("Còn ô số chưa nhập.")

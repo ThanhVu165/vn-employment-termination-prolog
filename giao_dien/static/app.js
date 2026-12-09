@@ -40,7 +40,8 @@ function oSo(nhan) {
 // Một mục chọn được (ô tròn hoặc ô vuông), có thể kèm ô nhập số.
 function veMuc(muc, kieuO, tenNhom) {
   const hang = tao("div", "muc");
-  hang.dataset.mau = muc.mau;
+  if (muc.mau) hang.dataset.mau = muc.mau;
+  if (muc.mau_phu_dinh) hang.dataset.mauPhuDinh = JSON.stringify(muc.mau_phu_dinh);
   const l = tao("label");
   const o = tao("input");
   o.type = kieuO;
@@ -166,6 +167,7 @@ function docMuc(hang, co) {
 function docBieuMau() {
   const co = [];
   const khong = [];
+  const phuDinhMacDinh = [];
   for (const hop of document.querySelectorAll(".nhom")) {
     const kieu = hop.dataset.kieu;
     if (kieu === "nhap_so") {
@@ -180,7 +182,9 @@ function docBieuMau() {
       });
     } else if (kieu === "phu_dinh") {
       hop.querySelectorAll(".muc").forEach((hang) => {
-        if (hang.querySelector(".chon").checked) khong.push({ mau: hang.dataset.mau });
+        if (hang.querySelector(".chon").checked) {
+          phuDinhMacDinh.push(...JSON.parse(hang.dataset.mauPhuDinh));
+        }
       });
     } else if (kieu === "chon_duong") {
       hop.querySelectorAll(".duong").forEach((khoi) => {
@@ -196,6 +200,10 @@ function docBieuMau() {
       }
       daChon.forEach((hang) => docMuc(hang, co));
     }
+  }
+  const daTraLoi = new Set([...co, ...khong].map(({ mau }) => mau));
+  for (const mau of phuDinhMacDinh) {
+    if (!daTraLoi.has(mau)) khong.push({ mau });
   }
   return { ten: $("ten").value, co, khong };
 }

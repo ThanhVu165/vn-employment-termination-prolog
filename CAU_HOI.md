@@ -1,6 +1,6 @@
-# CAU_HOI.md — Chỗ plan chưa rõ hoặc mâu thuẫn
+# CAU_HOI.md — Chỗ plan chưa rõ hoặc mâu thuẫn, quyết định đã chốt, và các điểm còn chờ nhóm quyết định nằm ở đây
 
-**Trạng thái: câu 1 đến 32, câu 34, 36 và 39 đã chốt (16/11/2026). Câu 33, 35, 37, 38, 40, 41 và 42 đang chờ nhóm quyết định**, xem các mục cuối tệp.
+**Trạng thái.** Câu 1 đến 32, câu 34, 36 và 39 đã chốt ngày 16/11/2026. Câu 37 đã chốt ngày 09/12/2026. Câu 33, 35, 38, 40, 41 và 42 đang chờ nhóm quyết định.
 
 - Năm điểm **đổi so với phương án tạm**: câu 1, 3, 6, 14, 16. Quyết định ghi ở
   bảng ngay dưới đây; mã, tệp kịch bản và bài kiểm thử đã sửa theo.
@@ -28,6 +28,8 @@ Ghi chú khi thực hiện:
   (câu 34).
 - Câu 16: phép làm tròn giả định số tháng là số nguyên. Kịch bản 4 không đổi
   (24 tháng, không có tháng lẻ, vẫn 1 tháng lương).
+- Ngày 09/12/2026 đã chốt báo lỗi nhập liệu nếu thời gian BHTN vượt thâm niên.
+  Khi hai số bằng nhau, thời gian tính trợ cấp vẫn bằng 0.
 - Câu 1: 36 là con số của Điều 20 nên nằm trong `luat.pl`, không nằm trong
   lớp nhập liệu hay giao diện.
 
@@ -101,7 +103,7 @@ dùng; tôi không tự chốt.
 | --- | --- | --- |
 | 35 | Yêu cầu nêu ba trạng thái (hợp pháp; bị loại vì có căn cứ nhưng bị luật chặn; không áp dụng vì chưa nhập sự việc). Còn trường hợp thứ tư: **đã nhập sự việc của con đường nhưng chưa đủ điều kiện làm căn cứ** (ví dụ bỏ việc 3 ngày, hoặc không hoàn thành công việc mà công ty không có quy chế). | Xếp vào "Bị loại" (đỏ) với nhãn riêng "Sự việc đã nêu chưa đủ điều kiện làm căn cứ", khác nhãn "Có căn cứ nhưng bị luật chặn". Prolog quyết định trạng thái (`prolog/tu_van.pl`, `phan_loai_bi_loai/2`); bản dòng lệnh cũng in như vậy. |
 | 36 | Yêu cầu vừa nói "chỉ sửa `giao_dien/`" vừa nói sửa câu chữ (câu bị lặp, "(chưa xác định)", dấu "…"). Các câu đó sinh ở `prolog/dien_giai.pl`, `prolog/giai_thich.pl`, `prolog/tu_van.pl`. | **ĐÃ CHỐT 16/11/2026: sửa cả `prolog/`.** Câu lặp sửa ở `giai_thich.pl` (`ly_do_nut/3`). Cụm "(chưa xác định)" và dấu "…" bỏ ở `dien_giai.pl`: điều kiện chưa gán căn cứ nay nói về cả nhóm luật, sự việc chưa nêu dùng câu nói chung. Lệnh `tu_van/1` nay cũng tách "Phương án bị loại" với "Không áp dụng"; việc phân loại (`phan_loai_bi_loai/2`) chuyển về `tu_van.pl` để dòng lệnh và trang web dùng chung. Không đổi luật nào. Bài kiểm thử: nhóm `cau_chu_dong_lenh` (6 bài). |
-| 37 | Ô "Không có hoàn cảnh đặc biệt nào khác" gửi `khong(tinh_trang(NV, _))`. Dữ kiện này phủ định **mọi** tình trạng chưa nêu, gồm cả những tình trạng không phải "hoàn cảnh bảo vệ": khả năng lao động chưa hồi phục (B2), đã được xóa kỷ luật (E3), đủ điều kiện hưởng lương hưu (G1), thỏa thuận khác về nghỉ hưu (B5). Tích ô này mà quên chọn "Có" cho câu "chưa hồi phục" thì B2 bị loại. | Giữ đúng dữ kiện theo yêu cầu. Dưới ô có ghi chú do Prolog sinh, nói rõ ô này trả lời "Không" cho cả câu "khả năng lao động chưa hồi phục". Câu nào đã chọn "Có" ở phần trả lời trước thì vẫn được tính là có. |
+| 37 | Ô "Không có hoàn cảnh đặc biệt nào khác" trước đây gửi `khong(tinh_trang(NV, _))` và có thể trả lời thay cho các điều kiện riêng của B2, B5, E3 và G1. | **ĐÃ CHỐT 09/12/2026.** Ô chỉ mặc định "Không" cho các tình trạng bảo vệ thuộc C1–C3 và E6. Trả lời trước có hiệu lực cho từng tình trạng. Khả năng hồi phục, xóa kỷ luật, quyền hưởng lương hưu và thỏa thuận về nghỉ hưu được hỏi riêng khi cần. Cú pháp phủ định tổng quát trong các tệp kịch bản Prolog vẫn dùng được. |
 | 38 | "Cây suy diễn mở ở khung bên cạnh": khung nằm cạnh hay đè lên kết quả? | Ngăn cố định ở mép phải màn hình, đè lên một phần bảng, có nút "Đóng". Trên màn hình rộng khoảng 1300px không đủ chỗ đặt bảng và cây cạnh nhau mà không thu hẹp cột. |
 | 39 | Bảng so sánh có cột "Báo trước", nhưng bảng luật nhóm E không đặt thời hạn báo trước cho sa thải. | **ĐÃ CHỐT 16/11/2026:** ô ghi "Không có thời hạn báo trước" (câu do Prolog trả, `giao_dien/trinh_bay.pl`). Câu này chỉ dùng khi bảng luật không có luật báo trước cho phương án (sa thải); căn cứ B4, B6 vẫn ghi "Không phải báo trước" kèm mã D4. |
 | 40 | Biểu mẫu chọn con đường trước: sự việc "tự ý bỏ việc nhiều ngày liên tục" nằm dưới con đường đơn phương (B6), nhưng theo câu 5 nó cũng làm căn cứ sa thải (E4). | Chỉ liệt kê một lần, dưới đơn phương. Kết quả vẫn hiện cả hai phương án vì Prolog suy ra, không phụ thuộc người dùng tích con đường nào. |

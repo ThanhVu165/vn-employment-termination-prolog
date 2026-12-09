@@ -91,12 +91,15 @@ nhom_bieu_mau(json([tieu_de = 'Con đường chấm dứt đang cân nhắc', ki
               ten_con_duong(Ma, Ten),
               findall(M, muc_su_viec_json(Ma, M), Muc) ),
             Duong).
-% Một ô để trả lời "không" cho mọi hoàn cảnh chưa nêu.
+% Một ô để mặc định "không" cho các tình trạng bảo vệ chưa trả lời.
 nhom_bieu_mau(json([tieu_de = 'Hoàn cảnh của nhân viên', kieu = phu_dinh, muc = Muc])) :-
     Muc = [ json([ nhan = 'Không có hoàn cảnh đặc biệt nào khác',
-                   ghi_chu = 'Ô này trả lời "Không" cho mọi câu hỏi về hoàn cảnh nhân viên mà bạn không chọn "Có" ở phần trả lời trước bên dưới, kể cả câu "khả năng lao động chưa hồi phục".',
-                   mau = Mau ]) ],
-    mau_du_kien('{nv}', tinh_trang('{nv}', '_'), Mau).
+                   ghi_chu = 'Ô này chỉ trả lời "Không" cho các tình trạng bảo vệ chưa được trả lời. Những dữ kiện khác, như khả năng lao động chưa hồi phục, vẫn được hỏi riêng khi cần.',
+                   mau_phu_dinh = CacMau ]) ],
+    findall(Mau,
+            ( tinh_trang_bao_ve(TinhTrang),
+              mau_du_kien('{nv}', tinh_trang('{nv}', TinhTrang), Mau) ),
+            CacMau).
 nhom_bieu_mau(json([tieu_de = 'Trả lời trước các câu hệ thống có thể hỏi (không bắt buộc)',
                     kieu = ba_trang_thai, muc = Muc])) :-
     findall(json([nhan = CauHoi, mau = Mau]),
