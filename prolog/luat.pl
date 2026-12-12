@@ -3,7 +3,7 @@
 
     35 luật ở mục 4 của plan, chia 7 nhóm A–G, mã hóa từ Bộ luật Lao động
     số 45/2019/QH14. Tệp này KHÔNG chứa dữ kiện về nhân viên nào; dữ kiện
-    nằm trong các tệp các tệp trong kich_ban và được truy cập qua co_so_du_kien.pl.
+    nằm trong các tệp ở kich_ban và được truy cập qua co_so_du_kien.pl.
 
     Quy ước:
       - Mỗi mệnh đề luật mở đầu bằng luat(Ma). Đây là nhãn, luôn đúng;
@@ -554,7 +554,7 @@ duoc_tro_cap_mat_viec_lam(NV, cho_thoi_viec(_)) :-
 muc_tro_cap_mat_viec_lam(NV, Muc) :-
     luat(g3),
     nam_tinh_tro_cap(NV, Nam),
-    Muc is max(2, Nam * 1).
+    Muc is max(2, Nam).
 
 % Phép tính phục vụ G2 và G3: thời gian tính trợ cấp bằng tổng thời gian
 % làm việc trừ đi thời gian đã tham gia bảo hiểm thất nghiệp, tính theo năm
